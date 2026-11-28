@@ -58,7 +58,7 @@ jobs:
           pnpm build
       - name: Build course
         if: steps.distml.outputs.present == 'true'
-        working-directory: uccl/distml-course
+        working-directory: uccl/distml-course/webs
         run: |
           pnpm install --frozen-lockfile
           pnpm build

@@ -21,8 +21,8 @@ For local course development, run from the UCCL repository root:
 
 ```sh
 cd distml-course
-pnpm install --frozen-lockfile
-pnpm dev
+pnpm --dir webs install --frozen-lockfile
+pnpm --dir webs dev
 ```
 
 Open `http://127.0.0.1:4322/distml/`. Course content and styling updates reload
@@ -32,8 +32,8 @@ For a combined preview, run from the website repository root with both
 repositories next to each other:
 
 ```sh
-pnpm --dir ../uccl/distml-course install --frozen-lockfile
-pnpm --dir ../uccl/distml-course build
+pnpm --dir ../uccl/distml-course/webs install --frozen-lockfile
+pnpm --dir ../uccl/distml-course/webs build
 pnpm install --frozen-lockfile
 pnpm build
 node scripts/assemble-distml.mjs ../uccl/distml-course/dist
