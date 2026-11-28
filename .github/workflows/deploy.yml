@@ -34,6 +34,15 @@ jobs:
           path: uccl
           sparse-checkout: distml-course
           persist-credentials: false
+      - name: Detect optional DistML course
+        id: distml
+        run: |
+          if [ -d uccl/distml-course ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "DistML course is absent from uccl/main; publishing the website only." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: pnpm/action-setup@v4
         with:
           version: 10.11.0
@@ -41,20 +50,20 @@ jobs:
         with:
           node-version: '22'
           cache: pnpm
-          cache-dependency-path: |
-            website/pnpm-lock.yaml
-            uccl/distml-course/pnpm-lock.yaml
+          cache-dependency-path: website/pnpm-lock.yaml
       - name: Build website
         working-directory: website
         run: |
           pnpm install --frozen-lockfile
           pnpm build
       - name: Build course
+        if: steps.distml.outputs.present == 'true'
         working-directory: uccl/distml-course
         run: |
           pnpm install --frozen-lockfile
           pnpm build
       - name: Assemble course, search, and sitemaps
+        if: steps.distml.outputs.present == 'true'
         working-directory: website
         run: |
           export DISTML_SOURCE_SHA="$(git -C ../uccl rev-parse HEAD)"
