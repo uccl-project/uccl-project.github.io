@@ -2,35 +2,66 @@ name: Deploy Astro to GitHub Pages
 
 on:
   push:
-    branches:
-      - main # Trigger deployment on push to the main branch
+    branches: [main]
+  repository_dispatch:
+    types: [distml-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize publication; every run fetches the latest main from both repositories.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
-    # Step 1: Checkout the repository
-    - name: Checkout Repository
-      uses: actions/checkout@v3
-
-    # Step 2: Set up pnpm
-    - name: Setup pnpm
-      uses: pnpm/action-setup@v4
-      with:
-        version: 10
-
-    # Step 3: Install project dependencies
-    - name: Install Dependencies
-      run: pnpm install
-
-    # Step 4: Build the Astro project
-    - name: Build Project
-      run: pnpm run build
-
-    # Step 5: Deploy to GitHub Pages
-    - name: Deploy to GitHub Pages
-      uses: peaceiris/actions-gh-pages@v3
-      with:
-        github_token: ${{ secrets.GH_PAT }}
-        publish_dir: dist # The folder to deploy (default build output of Astro)
+      - name: Checkout website main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: website
+          persist-credentials: false
+      - name: Checkout course main
+        uses: actions/checkout@v4
+        with:
+          repository: uccl-project/uccl
+          ref: main
+          path: uccl
+          sparse-checkout: distml-course
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: |
+            website/pnpm-lock.yaml
+            uccl/distml-course/pnpm-lock.yaml
+      - name: Build website
+        working-directory: website
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Build course
+        working-directory: uccl/distml-course
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Assemble course, search, and sitemaps
+        working-directory: website
+        run: |
+          export DISTML_SOURCE_SHA="$(git -C ../uccl rev-parse HEAD)"
+          node scripts/assemble-distml.mjs ../uccl/distml-course/dist
+          echo "Published course source: uccl-project/uccl@$DISTML_SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Deploy combined website to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GH_PAT }}
+          publish_dir: website/dist
