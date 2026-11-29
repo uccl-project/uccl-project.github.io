@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import RowCard from "@components/RowCard.astro";
+import CourseCard from "@components/CourseCard.astro";
 import Pagination from "@components/Pagination.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "@consts";
 
@@ -25,6 +26,7 @@ const basePath = "/page/";
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <div class="space-y-6">
+    <CourseCard />
     {firstPagePosts.map((post) => <RowCard post={post} />)}
   </div>
 
