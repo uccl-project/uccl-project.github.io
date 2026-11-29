@@ -43,13 +43,27 @@ pnpm preview --host 127.0.0.1 --port 4322
 Open `http://127.0.0.1:4322/distml/`. For course-only development, see the
 [authoring guide](https://github.com/uccl-project/uccl/blob/main/distml-course/README.md).
 
-Either repository's change can land first. If the website integration lands first,
-it publishes the normal website until `distml-course/` reaches `uccl/main` and its
-successful build requests deployment. If the course lands first, its dispatches
-have no listener until this workflow reaches `main`; merging the website change
-then publishes the course. The website retains its existing `GH_PAT` deployment
-secret. The separate `DISTML_WEBSITE_DISPATCH_TOKEN` secret belongs in **uccl**, and only needs
-Contents read/write for this website repository, plus required Metadata read.
+Merge the website integration first, then run the course PR's **Website
+integration** check before merging the course. The website publishes normally
+until `distml-course/` reaches `uccl/main` and its successful checks request
+deployment. Course PR checks only build a preview artifact; they do not publish.
+
+### GitHub Pages setup
+
+Set this repository's **Settings → Pages → Build and deployment → Source** to
+**GitHub Actions**. If the `github-pages` environment restricts deployment branches,
+allow `main`. The workflow uploads the combined site as a Pages artifact and
+deploys it with GitHub's built-in token and OpenID Connect identity. Only the
+deployment job has `pages: write` and `id-token: write`; no `GH_PAT` publishing
+secret or push to `gh-pages` is needed.
+
+After changing the source and merging the workflow, run **Deploy Astro to GitHub
+Pages** on `main` if a new run has not already started. A successful build alone
+does not publish; the separate `deploy` job must also succeed.
+
+The separate `DISTML_WEBSITE_DISPATCH_TOKEN` secret still belongs in **uccl**.
+It authorizes cross-repository deployment requests and only needs Contents
+read/write for this website repository, plus required Metadata read.
 
 ### Deploy and Test on a Local Mac
 

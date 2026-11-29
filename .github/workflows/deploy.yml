@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -68,9 +68,26 @@ jobs:
         run: |
           export DISTML_SOURCE_SHA="$(git -C ../uccl rev-parse HEAD)"
           node scripts/assemble-distml.mjs ../uccl/distml-course/dist
-          echo "Published course source: uccl-project/uccl@$DISTML_SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
-      - name: Deploy combined website to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+          echo "Built course source: uccl-project/uccl@$DISTML_SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload combined website for GitHub Pages
+        uses: actions/upload-pages-artifact@v4
         with:
-          github_token: ${{ secrets.GH_PAT }}
-          publish_dir: website/dist
+          path: website/dist
+
+  deploy:
+    needs: build
+    if: github.repository == 'uccl-project/uccl-project.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy combined website to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
