@@ -4,10 +4,17 @@ import OptimizedCover from "@components/OptimizedPicture.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 
 interface Props {
-  post: CollectionEntry<"posts">;
+  post: {
+    slug: string;
+    data: Pick<
+      CollectionEntry<"posts">["data"],
+      "title" | "description" | "tags" | "pubDate" | "cover" | "coverAlt"
+    >;
+  };
+  href?: string;
 }
 
-const { post } = Astro.props;
+const { post, href = `/posts/${Astro.props.post.slug}/` } = Astro.props;
 
 function truncateUTF8String(str: string, maxBytes: number) {
   let byteCount = 0;
@@ -33,10 +40,12 @@ const truncatedDescription = truncateUTF8String(post.data.description, 200);
 <div
   class="relative overflow-hidden rounded-xl border bg-white transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-neutral-600 dark:bg-neutral-900"
 >
-  <a href={`/posts/${post.slug}/`} class="flex flex-row h-48 sm:h-56 md:h-60 lg:h-64 mobile-row-card">
+  <a href={href} class="flex flex-row h-48 sm:h-56 md:h-60 lg:h-64 mobile-row-card">
     <!-- Left side: Responsive square figure -->
     <div class="w-48 sm:w-56 md:w-60 lg:w-64 xl:w-72 flex-shrink-0 mobile-image">
-      <OptimizedCover src={post.data.cover} alt={post.data.coverAlt} class="w-full h-full object-cover rounded-l-xl" />
+      <slot name="cover">
+        <OptimizedCover src={post.data.cover} alt={post.data.coverAlt} class="w-full h-full object-cover rounded-l-xl" />
+      </slot>
     </div>
     
     <!-- Right side: Text content -->
@@ -51,6 +60,7 @@ const truncatedDescription = truncateUTF8String(post.data.description, 200);
       <p class="hidden sm:block text-sm sm:text-base text-neutral-700 dark:text-neutral-300 leading-relaxed">
         {truncatedDescription}
       </p>
+      <slot name="footer" />
     </div>
   </a>
 </div>
