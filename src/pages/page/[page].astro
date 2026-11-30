@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import RowCard from "@components/RowCard.astro";
+import CourseCard from "@components/CourseCard.astro";
 import Pagination from "@components/Pagination.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "@consts";
 
@@ -47,6 +48,7 @@ const { page } = Astro.props;
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <div class="flex flex-col gap-4">
+    {page.currentPage === 1 && <CourseCard />}
     {page.data.map((post) => (
       <RowCard post={post} />
     ))}
