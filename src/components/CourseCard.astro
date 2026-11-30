@@ -1,52 +1,38 @@
 ---
 import { Picture } from "astro:assets";
+import RowCard from "@components/RowCard.astro";
 import courseCover from "../assets/distml-course.png";
+
+const course = {
+  slug: "distml",
+  data: {
+    title: "Distributed ML Systems",
+    pubDate: new Date("2026-11-29"),
+    tags: ["Course · 5 parts"],
+    description:
+      "A bottom-up course on GPU communication, collective communication, ML parallelism, kernel fusion, and accelerator interconnect.",
+    cover: courseCover.src,
+    coverAlt:
+      "Five schematics show connected GPUs, a collective ring, a sharded matrix, overlapping kernel timelines, and an accelerator mesh.",
+  },
+};
 ---
 
-<a
-  href="/distml/"
-  class="group flex flex-col overflow-hidden rounded-xl border bg-white transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 sm:flex-row dark:border-neutral-600 dark:bg-neutral-900"
-  aria-labelledby="distml-course-title"
->
-  <div
-    class="flex shrink-0 items-center justify-center bg-white sm:w-60 lg:w-64 xl:w-72"
+<RowCard post={course} href="/distml/">
+  <Picture
+    slot="cover"
+    src={courseCover}
+    alt={course.data.coverAlt}
+    widths={[192, 288, 576, 864]}
+    sizes="(min-width: 1280px) 288px, (min-width: 1024px) 256px, (min-width: 768px) 240px, (min-width: 640px) 224px, 192px"
+    formats={["avif", "webp"]}
+    class="h-full w-full rounded-l-xl bg-white object-contain"
+    loading="eager"
+  />
+  <p
+    slot="footer"
+    class="mt-2 text-xs text-neutral-600 sm:text-sm dark:text-neutral-400"
   >
-    <Picture
-      src={courseCover}
-      alt="Five schematics show connected GPUs, a collective ring, a sharded matrix, overlapping kernel timelines, and an accelerator mesh."
-      widths={[288, 576, 864]}
-      sizes="(max-width: 639px) calc(100vw - 2rem), (min-width: 1280px) 288px, (min-width: 1024px) 256px, 240px"
-      formats={["avif", "webp"]}
-      class="mx-auto h-auto w-full max-w-sm object-contain"
-      loading="eager"
-    />
-  </div>
-  <div class="flex flex-1 flex-col justify-center p-4 sm:p-5">
-    <p
-      class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-600 sm:text-sm dark:text-neutral-400"
-    >
-      <span>Course · 5 parts</span>
-      <time datetime="2026-11-29">2026-11-29</time>
-    </p>
-    <h2
-      id="distml-course-title"
-      class="mb-3 text-xl font-bold text-neutral-900 md:text-2xl dark:text-white"
-    >
-      Distributed ML Systems
-    </h2>
-    <p
-      class="text-sm leading-relaxed text-neutral-700 sm:text-base dark:text-neutral-300"
-    >
-      A bottom-up course on GPU communication, collective communication, ML
-      parallelism, kernel fusion, and accelerator interconnect.
-    </p>
-    <p class="mt-3 text-xs text-neutral-600 sm:text-sm dark:text-neutral-400">
-      By the UCCL community
-    </p>
-    <span
-      class="mt-4 text-sm font-semibold text-blue-700 group-hover:underline dark:text-blue-400"
-    >
-      Explore the course <span aria-hidden="true">→</span>
-    </span>
-  </div>
-</a>
+    By the UCCL community
+  </p>
+</RowCard>
