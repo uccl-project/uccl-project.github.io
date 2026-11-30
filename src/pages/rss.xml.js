@@ -1,27 +1,27 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
-import { SITE_TITLE, SITE_DESCRIPTION } from "@consts";
+import {
+  escapeXml,
+  FEED_DESCRIPTION,
+  FEED_TITLE,
+  getFeedEntries,
+} from "@utils/feeds";
 
 export async function GET(context) {
-  let posts = await getCollection("posts");
-
-  posts = posts
-    .sort((a, b) => new Date(b.data.pubDate) - new Date(a.data.pubDate))
-    .slice(0, 3);
+  const entries = await getFeedEntries(context.site);
 
   return rss({
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
+    title: FEED_TITLE,
+    description: FEED_DESCRIPTION,
     site: context.site,
-    customData: `<language>en-US</language>`,
-    trailingSlash: true,
-    items: posts.map((post) => ({
-      title: post.data.title,
-      description: post.data.description,
-      link: `/posts/${post.slug}`,
-      pubDate: post.data.pubDate,
-      content: post.body,
-      customData: post.data.customData,
+    xmlns: { atom: "http://www.w3.org/2005/Atom" },
+    customData: `<language>en-US</language>
+      <atom:link href="${escapeXml(new URL("/rss.xml", context.site).href)}" rel="self" type="application/rss+xml" />`,
+    items: entries.map(({ title, description, link, pubDate, categories }) => ({
+      title,
+      description,
+      link,
+      pubDate,
+      categories,
     })),
   });
 }

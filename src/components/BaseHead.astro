@@ -22,6 +22,10 @@ const { title, description, image = "/blog-placeholder-1.avif" } = Astro.props;
 <!-- Sitemap -->
 <link rel="sitemap" href="/sitemap-index.xml" />
 
+<!-- Feed discovery -->
+<link rel="alternate" type="application/rss+xml" title="UCCL Blog (RSS)" href={new URL("/rss.xml", Astro.site)} />
+<link rel="alternate" type="application/atom+xml" title="UCCL Blog (Atom)" href={new URL("/atom.xml", Astro.site)} />
+
 <!-- Primary Meta Tags -->
 <title>{title}</title>
 <meta name="title" content={title} />

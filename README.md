@@ -74,6 +74,19 @@ pnpm install
 pnpm run dev
 ```
 
+### Blog feeds
+
+The header's RSS icon links to [`/rss.xml`](https://uccl-project.github.io/rss.xml).
+An Atom feed is also available at [`/atom.xml`](https://uccl-project.github.io/atom.xml).
+Paste either URL into a feed reader to subscribe; both formats are advertised
+in every blog page's HTML for automatic discovery.
+
+Both feeds are generated from `src/content/posts/` during `pnpm build` and
+published by the existing Pages workflow. They include all blog posts, newest
+first, with summaries and links to the full articles; the About Us page is excluded.
+New posts appear when the next website build is published. Atom entries use
+`lastModified` when present, otherwise `pubDate`, for their update timestamp.
+
 ### Blog Tricks
 
 * href your website url in the author list so readers can contact
